@@ -3,24 +3,9 @@ package main
 import (
 	"bytes"
 	"crypto/sha256"
-	"fmt"
 	"strconv"
 	"time"
 )
-
-func main() {
-	bc := NewBlockchain()
-
-	bc.AddBlock("Send 1 BTC to Harold")
-	bc.AddBlock("Send 2 more BTC to Ivan")
-
-	for _, block := range bc.blocks {
-		fmt.Printf("Prev. hash: %x\n", block.PrevBlockHash)
-		fmt.Printf("Data: %s\n", block.Data)
-		fmt.Printf("Hash: %x\n", block.Hash)
-		fmt.Println()
-	}
-}
 
 type Block struct {
 	Timestamp     int64
@@ -36,7 +21,7 @@ func (b *Block) SetHash() {
 	b.Hash = hash[:]
 }
 
-// NewBlock creates and returns Block
+// NewBlock creates and returns a Block
 func NewBlock(data string, PrevBlockHash []byte) *Block {
 	block := &Block{
 		Timestamp:     time.Now().Unix(),
@@ -48,21 +33,7 @@ func NewBlock(data string, PrevBlockHash []byte) *Block {
 	return block
 }
 
-type Blockchain struct {
-	blocks []*Block
-}
-
-// AddBlock adds a block to the blockchain
-func (bc *Blockchain) AddBlock(data string) {
-	prevBlock := bc.blocks[len(bc.blocks)-1]
-	newBlock := NewBlock(data, prevBlock.Hash)
-	bc.blocks = append(bc.blocks, newBlock)
-}
-
+// NewGenesisBlock creates the first block in the blockchain
 func NewGenesisBlock() *Block {
-	return NewBlock("Genesis Block", []byte{})
-}
-
-func NewBlockchain() *Blockchain {
-	return &Blockchain{[]*Block{NewGenesisBlock()}}
+	return NewBlock("Genesis Block", []byte{}) // The genesis block is the first block in the blockchain, it has no previous block, so we use an empty byte slice for the previous hash
 }
